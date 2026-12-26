@@ -1,0 +1,105 @@
+{{- $posts := slice -}}
+{{- $projects := slice -}}
+{{- $pages := where site.RegularPages "Section" "in" (slice "blog" "project") -}}
+{{- range $pages.ByDate.Reverse -}}
+  {{- $rel := .RelPermalink -}}
+  {{- $cat := "other" -}}
+  {{- $catLabel := "生活随笔" -}}
+  {{- if strings.HasPrefix $rel "/blog/tech/" -}}
+    {{- $cat = "tech" -}}
+    {{- $catLabel = "技术分享" -}}
+  {{- else if strings.HasPrefix $rel "/blog/game/" -}}
+    {{- $cat = "game" -}}
+    {{- $catLabel = "游戏相关" -}}
+  {{- else if strings.HasPrefix $rel "/project/" -}}
+    {{- $cat = "project" -}}
+    {{- $catLabel = "我的项目" -}}
+  {{- end -}}
+  {{- $slugId := strings.Trim $rel "/" | replaceRE "[^a-zA-Z0-9_-]+" "-" -}}
+  {{- $plain := .Plain | replaceRE "\\s+" " " | strings.TrimSpace -}}
+  {{- $summary := .Params.subtitle | default ($plain | truncate 120) -}}
+  {{- $readMin := .ReadingTime -}}
+  {{- if lt $readMin 1 -}}{{- $readMin = 1 -}}{{- end -}}
+  {{- $tags := .Params.tags | default (slice) -}}
+
+  {{- /* 提取封面图：优先读取 Frontmatter cover / image / thumbnail，其次提取正文首张 Markdown 图片 */ -}}
+  {{- $rawCover := .Params.cover | default (.Params.image | default (.Params.thumbnail | default "")) -}}
+  {{- if eq $rawCover "" -}}
+    {{- $imgMatches := findRESubmatch `!\[[^\]]*\]\(([^)\s]+)\)` .RawContent 1 -}}
+    {{- if gt (len $imgMatches) 0 -}}
+      {{- $rawCover = index (index $imgMatches 0) 1 -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $coverUrl := "" -}}
+  {{- if ne $rawCover "" -}}
+    {{- if or (strings.HasPrefix $rawCover "http://") (strings.HasPrefix $rawCover "https://") -}}
+      {{- $coverUrl = $rawCover -}}
+    {{- else -}}
+      {{- $coverUrl = ($rawCover | absURL) -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- $badge := .Params.badge | default "" -}}
+  {{- if and (eq $badge "") (gt (len $tags) 0) -}}
+    {{- $badge = index $tags 0 -}}
+  {{- end -}}
+
+  {{- $item := dict
+    "id" $slugId
+    "title" .Title
+    "subtitle" (.Params.subtitle | default "")
+    "badge" $badge
+    "cover" $coverUrl
+    "date" (.Date.Format "2006-01-02")
+    "category" $cat
+    "categoryLabel" $catLabel
+    "tags" $tags
+    "readMinutes" $readMin
+    "summary" $summary
+    "rawMarkdown" (.RawContent | strings.TrimSpace)
+    "relUrl" $rel
+  -}}
+  {{- $posts = $posts | append $item -}}
+  {{- if eq $cat "project" -}}
+    {{- $projects = $projects | append $item -}}
+  {{- end -}}
+{{- end -}}
+{{- $about := site.GetPage "/about" -}}
+{{- if and $about (gt (len ($about.RawContent | strings.TrimSpace)) 0) -}}
+  {{- $aboutItem := dict
+    "id" "about-frank6"
+    "title" ($about.Title | default "关于")
+    "subtitle" ""
+    "badge" "关于"
+    "cover" ""
+    "date" ($about.Date.Format "2006-01-02")
+    "category" "other"
+    "categoryLabel" "关于博客"
+    "tags" (slice "Frank6")
+    "readMinutes" 1
+    "summary" ($about.Plain | replaceRE "\\s+" " " | strings.TrimSpace | truncate 120)
+    "rawMarkdown" ($about.RawContent | strings.TrimSpace)
+    "relUrl" "/about/"
+  -}}
+  {{- $posts = $posts | append $aboutItem -}}
+{{- end -}}
+{{- $categories := slice
+  (dict "id" "all" "name" "全部")
+  (dict "id" "tech" "name" "技术分享")
+  (dict "id" "game" "name" "游戏相关")
+  (dict "id" "project" "name" "我的项目")
+  (dict "id" "other" "name" "生活随笔")
+-}}
+{{- $feed := dict
+  "site" (dict
+    "title" (.Site.Title | default "Frank6 的意识流")
+    "description" (.Site.Params.description | default "个人技术博客与生活分享")
+    "author" (.Site.Params.author.name | default "Frank6")
+    "url" .Site.BaseURL
+    "updated_at" (now.Format "2006-01-02T15:04:05Z07:00")
+  )
+  "categories" $categories
+  "projects" $projects
+  "posts" $posts
+-}}
+{{- $feed | jsonify -}}

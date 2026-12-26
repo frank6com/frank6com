@@ -83,11 +83,15 @@ menu:
       weight: 9
       pageRef: '/project/'
     - identifier: tempermonkey
-      name: '油猴脚本'
+      name: '油猴脚本（开源）'
       weight: 10
       pageRef: '/project/tempermonkey/'
       parent: project
-
+    - name: '时间格式转换'
+      pageRef: '/project/tempermonkey/time-format-conversion/'
+      parent: tempermonkey
+      weight: 11
+        
 
 services:
   disqus:
@@ -100,3 +104,18 @@ markup:
       unsafe: true
   highlight:
     noClasses: false
+
+# 微信小程序（Frank6 百宝箱）静态文章数据源输出（构建自动生成 public/miniapp/posts.json）
+outputFormats:
+  miniappfeed:
+    mediaType: application/json
+    baseName: posts
+    path: miniapp
+    isPlainText: true
+    notAlternative: true
+
+outputs:
+  home:
+    - html
+    - rss
+    - miniappfeed

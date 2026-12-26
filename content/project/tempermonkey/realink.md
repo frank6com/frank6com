@@ -2,6 +2,9 @@
 date = '2026-02-10T14:55:10+08:00'
 draft = false
 title = 'Realink 真实链接转换'
+subtitle = '自动剥离网页链接中的跳转重定向广告参数，一键还原真实直达网址'
+cover = '/images/projects/realink-cover.png'
+badge = '油猴脚本'
 tags = ['tempermonkey', '油猴脚本', '开源']
 comments = true
 +++

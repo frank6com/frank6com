@@ -2,6 +2,9 @@
 date = '2026-02-10T20:21:31+08:00'
 draft = false
 title = 'Realdate 日期格式转换'
+subtitle = '自动将外文网页中的各式英文日期转换为直观易读的中文日期'
+cover = '/images/projects/realdate-cover.png'
+badge = '油猴脚本'
 tags = ['tempermonkey', '油猴脚本', '开源']
 comments = true
 +++
