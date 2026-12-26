@@ -1,0 +1,7 @@
+/images/xpay-icons/*
+  Access-Control-Allow-Origin: *
+  Access-Control-Allow-Methods: GET, HEAD, OPTIONS
+  Access-Control-Allow-Headers: *
+
+/miniapp/*
+  Access-Control-Allow-Origin: *
